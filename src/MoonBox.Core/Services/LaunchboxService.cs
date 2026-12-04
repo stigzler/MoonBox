@@ -15,7 +15,7 @@ namespace MoonBox.Core.Services
 {
     public class LaunchboxService
     {
-        private ScreenscraperService _screenscraperService = new ScreenscraperService("stigzler", "astraastra");
+        private ScreenscraperService _screenscraperService = new ScreenscraperService("davesnothereman", "37dicj8s7ej");
 
         public async Task EnsurePlatform(string platformName,  string platformDescription)
         {
