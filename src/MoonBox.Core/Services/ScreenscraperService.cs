@@ -18,8 +18,8 @@ namespace MoonBox.Core.Services
         internal ApiGet ApiGet { get; set; } = new ApiGet();
         internal ScreenscraperService(string username, string password)
         {
-            ApiGet.ApiCredentials.DeveloperID = "stigzler";
-            ApiGet.ApiCredentials.DeveloperPassword = "85c4bFxP43TWCdvQ";
+            ApiGet.ApiCredentials.DeveloperID = "davewozereman";
+            ApiGet.ApiCredentials.DeveloperPassword = "38hdye6ejd";
             ApiGet.ApiCredentials.DeveloperSoftware = "MoonBox";
             ApiGet.ApiCredentials.UserPassword = password;
             ApiGet.ApiCredentials.UserID = username;
