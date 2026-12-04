@@ -1,0 +1,27 @@
+<Project>
+
+	<!-- Build straight into bin\<Configuration> instead of bin\<Configuration>\<TargetFramework>. -->
+	<PropertyGroup>
+		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+		<AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+	</PropertyGroup>
+
+	<!-- Assemblies that ship with LaunchBox itself (not NuGet packages). -->
+	<PropertyGroup>
+		<LaunchBoxLibDir Condition="'$(LaunchBoxLibDir)' == ''">$(MSBuildThisFileDirectory)lib\launchbox\</LaunchBoxLibDir>
+		<!-- LaunchBox provides these DLLs at runtime, so they are not copied to the output folder. -->
+		<LaunchBoxReferencePrivate Condition="'$(LaunchBoxReferencePrivate)' == ''">false</LaunchBoxReferencePrivate>
+	</PropertyGroup>
+
+	<ItemGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
+		<Reference Include="Unbroken.LaunchBox.Plugins">
+			<HintPath>$(LaunchBoxLibDir)Unbroken.LaunchBox.Plugins.dll</HintPath>
+			<Private>$(LaunchBoxReferencePrivate)</Private>
+		</Reference>
+		<Reference Include="System.Drawing.Common">
+			<HintPath>$(LaunchBoxLibDir)System.Drawing.Common.dll</HintPath>
+			<Private>$(LaunchBoxReferencePrivate)</Private>
+		</Reference>
+	</ItemGroup>
+
+</Project>

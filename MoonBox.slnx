@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="Directory.Build.props" />
+  </Folder>
+  <Project Path="dev/dev.shproj" />
+  <Project Path="src/MoonBox.Core/MoonBox.Core.csproj" />
+  <Project Path="src/MoonBox.WPF/MoonBox.WPF.csproj">
+    <BuildDependency Project="src/MoonBox.Core/MoonBox.Core.csproj" />
+  </Project>
+</Solution>

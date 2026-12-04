@@ -1,0 +1,131 @@
+﻿<Window x:Class="MoonBox.WPF.Views.Windows.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:MoonBox.WPF.Views.Windows"
+        xmlns:ui="http://schemas.inkore.net/lib/ui/wpf/modern"
+        xmlns:ikw="http://schemas.inkore.net/lib/ui/wpf"
+        xmlns:vm="clr-namespace:MoonBox.WPF.ViewModels.Windows"
+        xmlns:convs="clr-namespace:MoonBox.WPF.Converters"
+        mc:Ignorable="d" d:Background="#202020" d:Foreground="Gainsboro"       
+        d:DataContext="{d:DesignInstance Type=vm:MainWindowVM, IsDesignTimeCreatable=True}"
+        ui:WindowHelper.UseModernWindowStyle="True"
+        WindowStartupLocation="CenterScreen"
+        Title="MoonBox Settings" Height="400" Width="600" MinHeight="400" MinWidth="800" Closing="Window_Closing">
+
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ui:ThemeResources RequestedTheme="{x:Null}"  AccentColor="#553e98" />
+                <ui:XamlControlsResources />
+            </ResourceDictionary.MergedDictionaries>
+            <convs:MessageTypeToColorConverter x:Key="MessageTypeToColorConverter"/>
+            <convs:MessageTypeToIconConverter x:Key="MessageTypeToIconConverter"/>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <!-- MAIN LAYOUT GRID -->
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <ScrollViewer Grid.Row="0">
+            <StackPanel Orientation="Vertical">
+                <ui:SettingsExpander Header="Sunshine Server"
+                                     Description="Settings for the remote server."
+                                     Margin="5" 
+                                     IsExpanded="False">
+                    <ui:SettingsExpander.Items>
+                        <ui:SettingsCard Header="Sunshine URI" Description="The URI to the Sunshine server.">
+                            <TextBox Text="{Binding SunshineServiceUri, UpdateSourceTrigger=LostFocus}"/>
+                        </ui:SettingsCard>
+                        <ui:SettingsCard Header="Client Name" Description="The Server name as it appears in your local Moonlight Client">
+                            <TextBox Text="{Binding SunshineClientName, UpdateSourceTrigger=LostFocus}"/>
+                        </ui:SettingsCard>
+                        <ui:SettingsCard Header="Username" Description="The username for the server">
+                            <TextBox Grid.Column="1" Text="{Binding SunshineUsername, UpdateSourceTrigger=LostFocus}"/>
+                        </ui:SettingsCard>
+                        <ui:SettingsCard Header="Password" Description="The password for the server">
+                            <PasswordBox Grid.Column="1" Loaded="SunshinePasswordBox_OnLoaded" LostFocus="SunshinePasswordBox_OnLostFocus"/>
+                        </ui:SettingsCard>
+                    </ui:SettingsExpander.Items>
+
+                </ui:SettingsExpander>
+
+                <ui:SettingsExpander  Header="Moonlight Settings" 
+                                    Description="Settings for the local Moonlight installation"
+                                    Margin="5"
+                                    IsExpanded="False">
+                    <ui:SettingsExpander.Items>
+                        <ui:SettingsCard Header="Moonlight .exe path" Description="The path to your local Moonlight.exe">
+                            <TextBox Grid.Column="1" Text="{Binding MoonlightExePath, UpdateSourceTrigger=LostFocus}"/>
+                        </ui:SettingsCard>
+                    </ui:SettingsExpander.Items>
+                </ui:SettingsExpander>
+                
+                <ui:SettingsExpander  Header="Screenscraper Settings" 
+                                    Description="Settings for the optional Screenscraper Metadata Service"
+                                    Margin="5"
+                                    IsExpanded="False">
+                    <ui:SettingsExpander.Items>
+                        <ui:SettingsCard Header="Username" Description="The screenscraper username">
+                            <TextBox Grid.Column="1" Text="{Binding ScreenscraperUsername, UpdateSourceTrigger=LostFocus}"/>
+                        </ui:SettingsCard>
+                        <ui:SettingsCard Header="Password" Description="The screenscraper password">
+                            <PasswordBox Grid.Column="1" Loaded="PasswordBox_Loaded" LostFocus="PasswordBox_LostFocus"/>
+                        </ui:SettingsCard>
+                    </ui:SettingsExpander.Items>
+                </ui:SettingsExpander>
+                
+
+                <ui:SettingsExpander Grid.Row="1" Header="Launchbox Settings" 
+                                     Description="Launchbox specific details"
+                                     Margin="5"
+                                     IsExpanded="False">
+                    <ui:SettingsExpander.Items>
+                        <ui:SettingsCard Header="Platform Name" Description="">
+                            <TextBox Grid.Column="1" Text="{Binding PlatformName, UpdateSourceTrigger=LostFocus}"/>
+                        </ui:SettingsCard>
+                        <ui:SettingsCard Header="Emulator Name" Description="">
+                            <TextBox Grid.Column="1" Text="{Binding EmulatorName, UpdateSourceTrigger=LostFocus}"/>
+                        </ui:SettingsCard>
+                    </ui:SettingsExpander.Items>
+
+                </ui:SettingsExpander>
+
+            </StackPanel>
+
+        </ScrollViewer>
+
+        <!-- Icon is inline so it sits immediately left of the text instead of hugging the row edge.
+             TextAlignment=Right keeps the icon+text pair against the right edge and still wraps. -->
+        <TextBlock Grid.Row="1" Margin="0,10,10,10"
+                   Foreground="{Binding MessageType, Converter={StaticResource MessageTypeToColorConverter}}"
+                   TextWrapping="Wrap" TextAlignment="Right">
+            <InlineUIContainer BaselineAlignment="Center">
+                <ui:FontIcon Foreground="{Binding MessageType, Converter={StaticResource MessageTypeToColorConverter}}"
+                             Icon="{Binding MessageType, Converter={StaticResource MessageTypeToIconConverter}}"
+                             Margin="0,0,5,0"/>
+            </InlineUIContainer>
+            <Run Text="{Binding Message}"/>
+        </TextBlock>
+
+
+        <StackPanel Orientation="Horizontal" Grid.Row="2" HorizontalAlignment="Right" VerticalAlignment="Bottom">
+            <Button  Margin="8" Padding="8,4" 
+                Content="Connect and load applications"
+                Command="{Binding LoadApplicationsCommand}"/>
+            <Button  Margin="8" Padding="8,4" 
+                Content="Update Launchbox Platform"
+                Command="{Binding MakeLaunchboxPLatformEmulatorCommand}"/>
+        </StackPanel>
+
+  
+
+    </Grid>
+
+</Window>

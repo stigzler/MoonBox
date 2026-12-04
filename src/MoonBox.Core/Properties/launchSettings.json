@@ -1,0 +1,11 @@
+{
+  "profiles": {
+    "MoonBox.Core": {
+      "commandName": "Project"
+    },
+    "PluginDebug": {
+      "commandName": "Executable",
+      "executablePath": "C:\\Users\\stigz\\LaunchboxDEV\\LaunchBoxTest1\\Core\\LaunchBox.exe"
+    }
+  }
+}

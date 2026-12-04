@@ -1,0 +1,39 @@
+﻿<?xml version='1.0' encoding='utf-8'?>
+<SettingsFile xmlns="http://schemas.microsoft.com/VisualStudio/2004/01/settings" CurrentProfile="(Default)" GeneratedClassNamespace="MoonBox.WPF.Properties" GeneratedClassName="Settings">
+  <Profiles />
+  <Settings>
+    <Setting Name="MoonlightPath" Type="System.String" Scope="User">
+      <Value Profile="(Default)">C:\Program Files\Moonlight Game Streaming\Moonlight.exe</Value>
+    </Setting>
+    <Setting Name="SunshineUsername" Type="System.String" Scope="User">
+      <Value Profile="(Default)" />
+    </Setting>
+    <Setting Name="SunshinePassword" Type="System.String" Scope="User">
+      <Value Profile="(Default)" />
+    </Setting>
+    <Setting Name="SunshineClientName" Type="System.String" Scope="User">
+      <Value Profile="(Default)" />
+    </Setting>
+    <Setting Name="SunshineUri" Type="System.String" Scope="User">
+      <Value Profile="(Default)" />
+    </Setting>
+    <Setting Name="PlatformName" Type="System.String" Scope="User">
+      <Value Profile="(Default)">Moonlight Streaming</Value>
+    </Setting>
+    <Setting Name="EmulatorName" Type="System.String" Scope="User">
+      <Value Profile="(Default)">Moonlight</Value>
+    </Setting>
+    <Setting Name="MoonlightPlatformDescription" Type="System.String" Scope="User">
+      <Value Profile="(Default)">Moonlight lets you play high-end PC games right on this screen by streaming them from a more powerful gaming computer in another room. The main PC runs the game and sends the picture and sound over your home network, so you can enjoy full-speed gameplay with your controller from the comfort of the sofa. Just pick a title and launch it like any other game on the system.</Value>
+    </Setting>
+    <Setting Name="WindowSize" Type="System.Drawing.Size" Scope="User">
+      <Value Profile="(Default)">800, 600</Value>
+    </Setting>
+    <Setting Name="ScreenscraperUsername" Type="System.String" Scope="User">
+      <Value Profile="(Default)" />
+    </Setting>
+    <Setting Name="ScreenscraperPassword" Type="System.String" Scope="User">
+      <Value Profile="(Default)" />
+    </Setting>
+  </Settings>
+</SettingsFile>

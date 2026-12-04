@@ -1,0 +1,11 @@
+{
+  "profiles": {
+    "MoonBox.WPF": {
+      "commandName": "Project"
+    },
+    "Launchbox Debug": {
+      "commandName": "Executable",
+      "executablePath": "C:\\Users\\stigz\\LaunchboxDEV\\LaunchBoxTest1\\Core\\LaunchBox.exe"
+    }
+  }
+}
