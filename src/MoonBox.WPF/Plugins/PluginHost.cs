@@ -36,7 +36,7 @@ namespace MoonBox.WPF
             EnableAssemblyResolution();
 
             // setup portable settings to detach from launchbox settings
-            string pluginDllPath = typeof(MoonBox.WPF.App).Assembly.Location;
+            string pluginDllPath = typeof(PluginHost).Assembly.Location;
             string pluginFolder = Path.GetDirectoryName(pluginDllPath);
 
             PortableSettingsProvider.SettingsFileName = "settings.config";
