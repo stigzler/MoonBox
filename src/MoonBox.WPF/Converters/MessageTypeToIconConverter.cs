@@ -32,7 +32,7 @@ namespace MoonBox.WPF.Converters
                 case MessageType.None:
                     return null;
                 default:
-                    return SegoeFluentIcons.Info;
+                    return null;
             }
         }
 

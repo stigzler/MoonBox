@@ -76,13 +76,13 @@ namespace MoonBox.Core.Services
         /// <param name="applications">The <c>apps</c> array from Sunshine, in its original order.</param>
         /// <param name="sunshineService">Used to download app covers; must already be configured.</param>
         /// <param name="sunshineServerName">The name Moonlight knows the Sunshine server by; passed to <c>moonlight stream</c>.</param>
+        /// <param name="progress">Optional receiver for status text and a completed/total count, reported once per application.</param>
         /// <returns>An error message, or an empty string on success.</returns>
         public async Task<string> UpdateMoonlightApplications(JsonArray applications, SunshineService sunshineService, string platformName,
-                                                              string moonlightExe, string sunshineServerName, bool downloadBoxart = true)
+                                                              string moonlightExe, string sunshineServerName,
+                                                              IProgress<SyncProgress>? progress = null, bool downloadBoxart = true)
         {
             IPlatform? platform = PluginHelper.DataManager.GetPlatformByName(platformName);
-
-            if (platform == null) return $"Platform could not be found: {platformName}";
 
             string boxartPath = string.Empty;
 
@@ -107,6 +107,9 @@ namespace MoonBox.Core.Services
 
             List<IGame> existingGames = platform.GetAllGames(true, true).ToList();
             List<string> failedCovers = new();
+            int total = applications.Count;
+
+            progress?.Report(new SyncProgress("Preparing LaunchBox games...", 0, total));
 
             for (int i = 0; i < applications.Count; i++)
             {
@@ -116,6 +119,8 @@ namespace MoonBox.Core.Services
                 {
                     continue;
                 }
+
+                progress?.Report(new SyncProgress($"Updating game in LaunchBox: {appName}", i, total));
 
                 IGame? game = existingGames.FirstOrDefault(g => g.Title == appName);
 
@@ -135,6 +140,8 @@ namespace MoonBox.Core.Services
                 }
 
                 string coverPath = Path.Combine(boxartPath, $"{SanitizeFileName(appName)}-01.png");
+
+                progress?.Report(new SyncProgress($"Downloading artwork for: {appName}", i, total));
 
                 try
                 {
@@ -158,6 +165,8 @@ namespace MoonBox.Core.Services
                     failedCovers.Add($"{appName} ({ex.Message})");
                 }
             }
+
+            progress?.Report(new SyncProgress("Saving LaunchBox data...", total, total));
 
             PluginHelper.DataManager.Save();
 

@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Win32;
+using MoonBox.Core.Models;
 using MoonBox.Core.Services;
 using MoonBox.WPF.Models;
 using System.Collections.ObjectModel;
@@ -14,6 +15,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Unbroken.LaunchBox.Plugins;
 using Unbroken.LaunchBox.Plugins.Capabilities.Connections;
+using Unbroken.LaunchBox.Plugins.Data;
 
 namespace MoonBox.WPF.ViewModels.Windows
 {
@@ -30,6 +32,18 @@ namespace MoonBox.WPF.ViewModels.Windows
 
         [ObservableProperty]
         private bool isLoading;
+
+        [ObservableProperty]
+        private bool isProgressIndeterminate = true;
+
+        [ObservableProperty]
+        private int progressMaximum = 1;
+
+        [ObservableProperty]
+        private string? progressMessage;
+
+        [ObservableProperty]
+        private int progressValue;
 
         [ObservableProperty]
         private string? message = string.Empty;
@@ -58,6 +72,13 @@ namespace MoonBox.WPF.ViewModels.Windows
         [ObservableProperty]
         private string sunshineUsername = Properties.Settings.Default.SunshineUsername;
 
+        [ObservableProperty]
+        private bool updateOnBigboxStart = Properties.Settings.Default.UpdateOnBigboxStart;
+
+        [ObservableProperty]
+        private bool updateOnLaunchboxStart = Properties.Settings.Default.UpdateOnLaunchboxStart;
+
+
         public MainWindowVM()
         {
         }
@@ -69,6 +90,12 @@ namespace MoonBox.WPF.ViewModels.Windows
             var settings = Properties.Settings.Default;
             switch (e.PropertyName)
             {
+                case nameof(UpdateOnLaunchboxStart):
+                    settings.UpdateOnLaunchboxStart = UpdateOnLaunchboxStart;
+                    break;
+                case nameof(UpdateOnBigboxStart):
+                    settings.UpdateOnBigboxStart = UpdateOnBigboxStart;
+                    break;
                 case nameof(MoonlightExePath):
                     settings.MoonlightPath = MoonlightExePath;
                     break;
@@ -123,10 +150,12 @@ namespace MoonBox.WPF.ViewModels.Windows
 
             return new HttpClient(handler);
         }
+
         [RelayCommand]
         private async Task LoadApplicationsAsync()
         {
             string errorMessage = null;
+            UpdateMessage(MessageType.None, string.Empty);
 
             // Checks
             if (!Uri.TryCreate(SunshineServiceUri, UriKind.Absolute, out var serviceUri))
@@ -135,7 +164,20 @@ namespace MoonBox.WPF.ViewModels.Windows
                 return;
             }
 
+            IPlatform? platform = PluginHelper.DataManager.GetPlatformByName(platformName);
+
+            if (platform == null)
+            {
+                UpdateMessage(MessageType.Error, $"Platform could not be found in Launchbox: {platformName}");
+                return;                
+            }
+
             IsLoading = true;
+            IsProgressIndeterminate = true;
+            ProgressMessage = "Connecting to Sunshine...";
+            ProgressMaximum = 1;
+            ProgressValue = 0;
+
             try
             {
                 _sunshineService.Configure(serviceUri, SunshineUsername, SunshinePassword);
@@ -149,8 +191,22 @@ namespace MoonBox.WPF.ViewModels.Windows
                 {
                     // The server name is read from Sunshine rather than configured, so it always matches
                     // whatever the local Moonlight client has paired against.
+                    ProgressMessage = "Reading the Sunshine server name...";
                     string serverName = await _sunshineService.ResolveServerNameAsync();
-                    string result = await _launchboxService.UpdateMoonlightApplications(apps, _sunshineService, PlatformName, MoonlightExePath, serverName);
+
+                    ProgressMaximum = Math.Max(apps.Count, 1);
+                    ProgressValue = 0;
+                    IsProgressIndeterminate = false;
+
+                    // Progress<T> marshals its reports through the captured UI SynchronizationContext.
+                    var progress = new Progress<SyncProgress>(report =>
+                    {
+                        ProgressMessage = report.Message;
+                        ProgressValue = report.Completed;
+                        ProgressMaximum = Math.Max(report.Total, 1);
+                    });
+
+                    string result = await _launchboxService.UpdateMoonlightApplications(apps, _sunshineService, PlatformName, MoonlightExePath, serverName, progress);
 
                     if (result != string.Empty)
                     {
@@ -184,6 +240,9 @@ namespace MoonBox.WPF.ViewModels.Windows
             finally
             {
                 IsLoading = false;
+                IsProgressIndeterminate = true;
+                ProgressMessage = string.Empty;
+                ProgressValue = 0;
             }
         }
 
