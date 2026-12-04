@@ -1,5 +1,13 @@
 <Project>
 
+	<!-- Single source of truth for the plugin version, shared by both projects.
+		 <Version> drives AssemblyVersion, FileVersion and AssemblyInformationalVersion; override any of them
+		 individually only if you need to (e.g. pin AssemblyVersion so the CLR binding identity stays stable
+		 while <Version> advances). -->
+	<PropertyGroup>
+		<Version>1.2.0</Version>
+	</PropertyGroup>
+
 	<!-- Build straight into bin\<Configuration> instead of bin\<Configuration>\<TargetFramework>. -->
 	<PropertyGroup>
 		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>

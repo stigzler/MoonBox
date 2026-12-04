@@ -4,6 +4,7 @@ using Microsoft.Win32;
 using MoonBox.Core.Models;
 using MoonBox.Core.Services;
 using MoonBox.WPF.Models;
+using MoonBox.WPF.Security;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Configuration;
@@ -11,6 +12,8 @@ using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Net.Http;
 using System.Net.Security;
+using System.Reflection;
+using System.Security.Policy;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Unbroken.LaunchBox.Plugins;
@@ -24,8 +27,17 @@ namespace MoonBox.WPF.ViewModels.Windows
         private static readonly HttpClient SharedHttpClient = CreateSunshineHttpClient();
         private readonly LaunchboxService _launchboxService = new();
         private readonly SunshineService _sunshineService = new(SharedHttpClient);
+
+        /// <summary>
+        /// The plugin version, taken from the &lt;Version&gt; property in Directory.Build.props.
+        /// </summary>
+        public string ApplicationVersion { get; } = ResolveApplicationVersion();
+
         [ObservableProperty]
         private JsonNode? applications;
+
+        [ObservableProperty]
+        private string appVersion = "";
 
         [ObservableProperty]
         private string emulatorName = Properties.Settings.Default.EmulatorName;
@@ -63,8 +75,9 @@ namespace MoonBox.WPF.ViewModels.Windows
         [ObservableProperty]
         private string screenscraperUsername = Properties.Settings.Default.ScreenscraperUsername;
 
+        // The view model always holds the plain password; only the persisted setting is encrypted.
         [ObservableProperty]
-        private string sunshinePassword = Properties.Settings.Default.SunshinePassword;
+        private string sunshinePassword = DpapiProtector.Unprotect(Properties.Settings.Default.SunshinePassword);
 
         [ObservableProperty]
         private string sunshineServiceUri = Properties.Settings.Default.SunshineUri;
@@ -81,6 +94,22 @@ namespace MoonBox.WPF.ViewModels.Windows
 
         public MainWindowVM()
         {
+            // A password saved before DPAPI was introduced stays readable, but is upgraded on first load so it
+            // does not linger in plain text for users who never touch the field.
+            var settings = Properties.Settings.Default;
+
+            if (!DpapiProtector.IsProtected(settings.SunshinePassword))
+            {
+                try
+                {
+                    settings.SunshinePassword = DpapiProtector.Protect(SunshinePassword);
+                    settings.Save();
+                }
+                catch (ConfigurationErrorsException)
+                {
+                    // Not fatal: the password keeps working and is encrypted on the next edit.
+                }
+            }
         }
 
         protected async override void OnPropertyChanged(PropertyChangedEventArgs e)
@@ -106,7 +135,7 @@ namespace MoonBox.WPF.ViewModels.Windows
                     settings.SunshineUsername = SunshineUsername;
                     break;
                 case nameof(SunshinePassword):
-                    settings.SunshinePassword = SunshinePassword;
+                    settings.SunshinePassword = DpapiProtector.Protect(SunshinePassword);
                     break;
                 case nameof(PlatformName):
                     settings.PlatformName = PlatformName;
@@ -134,6 +163,24 @@ namespace MoonBox.WPF.ViewModels.Windows
             {
                 UpdateMessage(MessageType.Error, $"Could not save settings: {ex.Message}");
             }
+        }
+
+        private static string ResolveApplicationVersion()
+        {
+            Assembly assembly = typeof(MainWindowVM).Assembly;
+
+            string? informational = assembly
+                .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+
+            if (string.IsNullOrWhiteSpace(informational))
+            {
+                return assembly.GetName().Version?.ToString(3) ?? "1.0.0";
+            }
+
+            // The SDK appends "+<source revision>" when a commit hash is available.
+            int metadataIndex = informational.IndexOf('+');
+
+            return metadataIndex < 0 ? informational : informational[..metadataIndex];
         }
 
         private static HttpClient CreateSunshineHttpClient()

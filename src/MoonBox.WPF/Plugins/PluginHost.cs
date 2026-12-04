@@ -3,6 +3,7 @@ using MoonBox.Core.Models;
 using MoonBox.Core.Services;
 using MoonBox.WPF.Models;
 using MoonBox.WPF.Properties;
+using MoonBox.WPF.Security;
 using MoonBox.WPF.Views.Windows;
 using System;
 using System.Dynamic;
@@ -159,7 +160,7 @@ namespace MoonBox.WPF
 
                 SunshineService _sunshineService = new SunshineService(SharedHttpClient);
 
-                _sunshineService.Configure(serviceUri, settings.SunshineUsername, settings.SunshinePassword);
+                _sunshineService.Configure(serviceUri, settings.SunshineUsername, DpapiProtector.Unprotect(settings.SunshinePassword));
 
                 JsonNode? applications = await _sunshineService.GetApplicationsAsync();
 

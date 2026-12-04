@@ -69,5 +69,10 @@ namespace MoonBox.WPF.Views.Windows
                 viewModel.ScreenscraperPassword = passwordBox.Password;
             }
         }
+
+        private void Close_Button_Click(object sender, RoutedEventArgs e)
+        {
+            this.Close();
+        }
     }
 }

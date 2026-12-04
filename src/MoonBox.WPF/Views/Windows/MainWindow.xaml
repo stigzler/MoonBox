@@ -13,7 +13,12 @@
         d:DataContext="{d:DesignInstance Type=vm:MainWindowVM, IsDesignTimeCreatable=True}"
         ui:WindowHelper.UseModernWindowStyle="True"
         WindowStartupLocation="CenterScreen"
-        Title="MoonBox Settings" Height="600" Width="800" MinHeight="600" MinWidth="800" Closing="Window_Closing">
+        Title="MoonBox Settings" Height="600" Width="800" MinHeight="800" MinWidth="800" Closing="Window_Closing"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType"
+        RenderOptions.ClearTypeHint="Enabled"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
 
     <Window.Resources>
         <ResourceDictionary>
@@ -42,7 +47,8 @@
         <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
             <Image Source="{x:Static res:AppResources.Icon32Source}" VerticalAlignment="Center"/>
             <TextBlock FontFamily="Arial Rounded MT Bold" FontSize="20" Text="MoonBox" VerticalAlignment="Center" Margin="10,0,0,0"/>
-            <TextBlock FontSize="10" Text="by stigzler" VerticalAlignment="Center" Margin="10,5,0,0" Foreground="#80e0e0e0"/>
+            <TextBlock FontSize="12" Text="by stigzler" VerticalAlignment="Center" Margin="10,5,0,0" Foreground="#B3E0E0E0"/>
+            <TextBlock FontSize="12" Text="{Binding ApplicationVersion, StringFormat='v{0}'}" VerticalAlignment="Center" Margin="10,5,0,0" Foreground="#B3E0E0E0"/>
         </StackPanel>
 
         <ScrollViewer Grid.Row="1">
@@ -50,7 +56,7 @@
                 <ui:SettingsExpander Header="Sunshine Server"
                                      Description="Settings for the remote server."
                                      Margin="5" 
-                                     IsExpanded="False">
+                                     IsExpanded="True">
                     <ui:SettingsExpander.Items>
                         <ui:SettingsCard Header="Sunshine URI" Description="The URI to the Sunshine server.">
                             <TextBox Text="{Binding SunshineServiceUri, UpdateSourceTrigger=LostFocus}"/>
@@ -148,6 +154,9 @@
         </Grid>
 
         <StackPanel Orientation="Horizontal" Grid.Row="4" HorizontalAlignment="Right" VerticalAlignment="Bottom">
+            <Button  Margin="8" Padding="8,4" 
+                Content="Close" ToolTip="Close this window"
+                Click="Close_Button_Click" IsEnabled="{Binding IsLoading, Converter={StaticResource InverseBoolConverter}}"/>
             <Button  Margin="8" Padding="8,4" 
                 Content="Make Launchbox Platform" ToolTip="Make a Moonlight Platform in Launchbox"
                 Command="{Binding MakeLaunchboxPLatformEmulatorCommand}" IsEnabled="{Binding IsLoading, Converter={StaticResource InverseBoolConverter}}"/>
