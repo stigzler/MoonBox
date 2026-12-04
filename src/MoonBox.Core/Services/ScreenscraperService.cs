@@ -10,6 +10,9 @@ using System.Text;
 
 namespace MoonBox.Core.Services
 {
+    /// <summary>
+    /// Note: Presently unused as Screenscraper wasn't very good at grabbing metadata for newer games (which my Moonlight setup mainly
+    /// runs given it is on my main powerful PC). Left in in case of future dev.
     internal class ScreenscraperService
     {
         internal ApiGet ApiGet { get; set; } = new ApiGet();

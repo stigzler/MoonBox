@@ -12,7 +12,7 @@
         d:DataContext="{d:DesignInstance Type=vm:MainWindowVM, IsDesignTimeCreatable=True}"
         ui:WindowHelper.UseModernWindowStyle="True"
         WindowStartupLocation="CenterScreen"
-        Title="MoonBox Settings" Height="400" Width="600" MinHeight="400" MinWidth="800" Closing="Window_Closing">
+        Title="MoonBox Settings" Height="600" Width="800" MinHeight="600" MinWidth="800" Closing="Window_Closing">
 
     <Window.Resources>
         <ResourceDictionary>
@@ -22,6 +22,8 @@
             </ResourceDictionary.MergedDictionaries>
             <convs:MessageTypeToColorConverter x:Key="MessageTypeToColorConverter"/>
             <convs:MessageTypeToIconConverter x:Key="MessageTypeToIconConverter"/>
+            <convs:InverseBoolConverter x:Key="InverseBoolConverter"/>
+
         </ResourceDictionary>
     </Window.Resources>
 
@@ -38,61 +40,54 @@
                 <ui:SettingsExpander Header="Sunshine Server"
                                      Description="Settings for the remote server."
                                      Margin="5" 
-                                     IsExpanded="False">
+                                     IsExpanded="True">
                     <ui:SettingsExpander.Items>
                         <ui:SettingsCard Header="Sunshine URI" Description="The URI to the Sunshine server.">
                             <TextBox Text="{Binding SunshineServiceUri, UpdateSourceTrigger=LostFocus}"/>
                         </ui:SettingsCard>
-                        <ui:SettingsCard Header="Client Name" Description="The Server name as it appears in your local Moonlight Client">
-                            <TextBox Text="{Binding SunshineClientName, UpdateSourceTrigger=LostFocus}"/>
-                        </ui:SettingsCard>
                         <ui:SettingsCard Header="Username" Description="The username for the server">
-                            <TextBox Grid.Column="1" Text="{Binding SunshineUsername, UpdateSourceTrigger=LostFocus}"/>
+                            <TextBox Text="{Binding SunshineUsername, UpdateSourceTrigger=LostFocus}"/>
                         </ui:SettingsCard>
                         <ui:SettingsCard Header="Password" Description="The password for the server">
-                            <PasswordBox Grid.Column="1" Loaded="SunshinePasswordBox_OnLoaded" LostFocus="SunshinePasswordBox_OnLostFocus"/>
+                            <PasswordBox  Loaded="SunshinePasswordBox_OnLoaded" LostFocus="SunshinePasswordBox_OnLostFocus"/>
                         </ui:SettingsCard>
                     </ui:SettingsExpander.Items>
 
                 </ui:SettingsExpander>
 
-                <ui:SettingsExpander  Header="Moonlight Settings" 
-                                    Description="Settings for the local Moonlight installation"
-                                    Margin="5"
-                                    IsExpanded="False">
-                    <ui:SettingsExpander.Items>
-                        <ui:SettingsCard Header="Moonlight .exe path" Description="The path to your local Moonlight.exe">
-                            <TextBox Grid.Column="1" Text="{Binding MoonlightExePath, UpdateSourceTrigger=LostFocus}"/>
-                        </ui:SettingsCard>
-                    </ui:SettingsExpander.Items>
-                </ui:SettingsExpander>
-                
-                <ui:SettingsExpander  Header="Screenscraper Settings" 
+                <!-- NOTE: Screenscraper functionality not fully implemented -->
+                <ui:SettingsExpander  Header="Screenscraper Settings" Visibility="Collapsed"
                                     Description="Settings for the optional Screenscraper Metadata Service"
                                     Margin="5"
-                                    IsExpanded="False">
+                                    IsExpanded="True">
                     <ui:SettingsExpander.Items>
                         <ui:SettingsCard Header="Username" Description="The screenscraper username">
-                            <TextBox Grid.Column="1" Text="{Binding ScreenscraperUsername, UpdateSourceTrigger=LostFocus}"/>
+                            <TextBox  Text="{Binding ScreenscraperUsername, UpdateSourceTrigger=LostFocus}"/>
                         </ui:SettingsCard>
                         <ui:SettingsCard Header="Password" Description="The screenscraper password">
-                            <PasswordBox Grid.Column="1" Loaded="PasswordBox_Loaded" LostFocus="PasswordBox_LostFocus"/>
+                            <PasswordBox  Loaded="PasswordBox_Loaded" LostFocus="PasswordBox_LostFocus"/>
                         </ui:SettingsCard>
                     </ui:SettingsExpander.Items>
                 </ui:SettingsExpander>
-                
+
 
                 <ui:SettingsExpander Grid.Row="1" Header="Launchbox Settings" 
                                      Description="Launchbox specific details"
                                      Margin="5"
-                                     IsExpanded="False">
+                                     IsExpanded="True">
                     <ui:SettingsExpander.Items>
-                        <ui:SettingsCard Header="Platform Name" Description="">
-                            <TextBox Grid.Column="1" Text="{Binding PlatformName, UpdateSourceTrigger=LostFocus}"/>
+                        <ui:SettingsCard Header="Platform Name" Description="How to name the Moonfin Platform in Launchbox">
+                            <TextBox  Text="{Binding PlatformName, UpdateSourceTrigger=LostFocus}" HorizontalAlignment="Stretch"/>
                         </ui:SettingsCard>
-                        <ui:SettingsCard Header="Emulator Name" Description="">
-                            <TextBox Grid.Column="1" Text="{Binding EmulatorName, UpdateSourceTrigger=LostFocus}"/>
+                        <ui:SettingsCard Header="Moonlight .exe path" Description="The path to your local Moonlight.exe">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBox  Text="{Binding MoonlightExePath}" Margin="0,0,10,0" IsReadOnly="True"/>
+                                <Button Content="Browse" Command="{Binding UpdateMoonlightPathCommand}"/>
+                            </StackPanel>
                         </ui:SettingsCard>
+                        <!--<ui:SettingsCard Header="Emulator Name" Description="">
+                            <TextBox  Text="{Binding EmulatorName, UpdateSourceTrigger=LostFocus}"/>
+                        </ui:SettingsCard>-->
                     </ui:SettingsExpander.Items>
 
                 </ui:SettingsExpander>
@@ -117,14 +112,15 @@
 
         <StackPanel Orientation="Horizontal" Grid.Row="2" HorizontalAlignment="Right" VerticalAlignment="Bottom">
             <Button  Margin="8" Padding="8,4" 
-                Content="Connect and load applications"
-                Command="{Binding LoadApplicationsCommand}"/>
+                Content="Make Launchbox Platform" ToolTip="Make a Moonlight Platform in Launchbox"
+                Command="{Binding MakeLaunchboxPLatformEmulatorCommand}" IsEnabled="{Binding IsLoading, Converter={StaticResource InverseBoolConverter}}"/>
             <Button  Margin="8" Padding="8,4" 
-                Content="Update Launchbox Platform"
-                Command="{Binding MakeLaunchboxPLatformEmulatorCommand}"/>
+                Content="Import Applications" ToolTip="Import/Update Applications/Games from Sunshine"
+                Style="{DynamicResource {x:Static ui:ThemeKeys.AccentButtonStyleKey}}"
+                Command="{Binding LoadApplicationsCommand}"/>
         </StackPanel>
 
-  
+
 
     </Grid>
 

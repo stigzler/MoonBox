@@ -11,9 +11,6 @@
     <Setting Name="SunshinePassword" Type="System.String" Scope="User">
       <Value Profile="(Default)" />
     </Setting>
-    <Setting Name="SunshineClientName" Type="System.String" Scope="User">
-      <Value Profile="(Default)" />
-    </Setting>
     <Setting Name="SunshineUri" Type="System.String" Scope="User">
       <Value Profile="(Default)" />
     </Setting>
@@ -34,6 +31,12 @@
     </Setting>
     <Setting Name="ScreenscraperPassword" Type="System.String" Scope="User">
       <Value Profile="(Default)" />
+    </Setting>
+    <Setting Name="UpdateOnBigboxStart" Type="System.Boolean" Scope="User">
+      <Value Profile="(Default)">False</Value>
+    </Setting>
+    <Setting Name="UpdateOnLaunchboxStart" Type="System.Boolean" Scope="User">
+      <Value Profile="(Default)">False</Value>
     </Setting>
   </Settings>
 </SettingsFile>

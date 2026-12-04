@@ -62,18 +62,6 @@ namespace MoonBox.WPF.Properties {
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("")]
-        public string SunshineClientName {
-            get {
-                return ((string)(this["SunshineClientName"]));
-            }
-            set {
-                this["SunshineClientName"] = value;
-            }
-        }
-        
-        [global::System.Configuration.UserScopedSettingAttribute()]
-        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("")]
         public string SunshineUri {
             get {
                 return ((string)(this["SunshineUri"]));
@@ -152,6 +140,30 @@ namespace MoonBox.WPF.Properties {
             }
             set {
                 this["ScreenscraperPassword"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool UpdateOnBigboxStart {
+            get {
+                return ((bool)(this["UpdateOnBigboxStart"]));
+            }
+            set {
+                this["UpdateOnBigboxStart"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool UpdateOnLaunchboxStart {
+            get {
+                return ((bool)(this["UpdateOnLaunchboxStart"]));
+            }
+            set {
+                this["UpdateOnLaunchboxStart"] = value;
             }
         }
     }

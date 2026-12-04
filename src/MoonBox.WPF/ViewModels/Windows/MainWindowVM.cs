@@ -1,16 +1,19 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.Win32;
 using MoonBox.Core.Services;
 using MoonBox.WPF.Models;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Configuration;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Net.Http;
 using System.Net.Security;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Unbroken.LaunchBox.Plugins;
+using Unbroken.LaunchBox.Plugins.Capabilities.Connections;
 
 namespace MoonBox.WPF.ViewModels.Windows
 {
@@ -47,9 +50,6 @@ namespace MoonBox.WPF.ViewModels.Windows
         private string screenscraperUsername = Properties.Settings.Default.ScreenscraperUsername;
 
         [ObservableProperty]
-        private string sunshineClientName = Properties.Settings.Default.SunshineClientName;
-
-        [ObservableProperty]
         private string sunshinePassword = Properties.Settings.Default.SunshinePassword;
 
         [ObservableProperty]
@@ -71,9 +71,6 @@ namespace MoonBox.WPF.ViewModels.Windows
             {
                 case nameof(MoonlightExePath):
                     settings.MoonlightPath = MoonlightExePath;
-                    break;
-                case nameof(SunshineClientName):
-                    settings.SunshineClientName = SunshineClientName;
                     break;
                 case nameof(SunshineServiceUri):
                     settings.SunshineUri = SunshineServiceUri;
@@ -130,6 +127,8 @@ namespace MoonBox.WPF.ViewModels.Windows
         private async Task LoadApplicationsAsync()
         {
             string errorMessage = null;
+
+            // Checks
             if (!Uri.TryCreate(SunshineServiceUri, UriKind.Absolute, out var serviceUri))
             {
                 UpdateMessage(MessageType.Error, "Enter a valid absolute Sunshine service URI, such as https://192.168.1.220:47990.");
@@ -148,7 +147,10 @@ namespace MoonBox.WPF.ViewModels.Windows
                 }
                 else
                 {
-                    string result = await _launchboxService.UpdateMoonlightApplications(apps, PlatformName, MoonlightExePath, SunshineClientName);
+                    // The server name is read from Sunshine rather than configured, so it always matches
+                    // whatever the local Moonlight client has paired against.
+                    string serverName = await _sunshineService.ResolveServerNameAsync();
+                    string result = await _launchboxService.UpdateMoonlightApplications(apps, _sunshineService, PlatformName, MoonlightExePath, serverName);
 
                     if (result != string.Empty)
                     {
@@ -159,6 +161,8 @@ namespace MoonBox.WPF.ViewModels.Windows
                     {
                         UpdateMessage(MessageType.Success, "Games/Applications Updated Successfully.");
                     }
+
+                    PluginHelper.LaunchBoxMainViewModel.RefreshData();
 
                 }
             }
@@ -184,6 +188,32 @@ namespace MoonBox.WPF.ViewModels.Windows
         }
 
         [RelayCommand]
+        private void UpdateMoonlightPath()
+        {
+            OpenFileDialog openFileDialog = new OpenFileDialog()
+             {
+                Title = "Select moonlight.exe",
+                FileName = "moonlight.exe",
+                Filter = "Moonlight Executable (moonlight.exe)|moonlight.exe",
+                 InitialDirectory = Path.GetDirectoryName(MoonlightExePath)
+            };
+
+            var result = openFileDialog.ShowDialog();
+
+            if (!result == true) return;
+
+            if (Path.GetFileName(openFileDialog.FileName) != "Moonlight.exe")
+            {
+                UpdateMessage(MessageType.Error, "File selected was not Moonlight.exe. Path unchanged.");
+                return;
+            }
+
+            MoonlightExePath = openFileDialog.FileName;
+            UpdateMessage(MessageType.Success, "Moonlight.exe path changed.");
+
+        }
+
+        [RelayCommand]
         private async Task MakeLaunchboxPLatformEmulator()
         {
             string errorText = string.Empty;
@@ -199,33 +229,28 @@ namespace MoonBox.WPF.ViewModels.Windows
             {
                 errorText = "Moonlight path cannot be null";
             }
-            //else if (string.IsNullOrEmpty(SunshineClientName))
-            //{
-            //    errorText = "Sunshine Client Name cannot be null";
-            //}
             else if (!File.Exists(MoonlightExePath))
             {
-                errorText = "The sunshine Exe does not exist";
+                errorText = "The Moonlight Exe does not exist";
             }
             else if (PluginHelper.DataManager.GetAllPlatforms().Any(p => p.Name == PlatformName))
             {
-                errorText = $"A Launchbox Platform of this name already exists: {PlatformName}. Edit Manually.";
+                errorText = $"A Launchbox Platform of this name already exists: [{PlatformName}].";
             }
-            else if (PluginHelper.DataManager.GetAllEmulators().Any(e => e.Title == EmulatorName))
-            {
-                errorText = $"A Launchbox Emulator of this name already exists: {EmulatorName}. Edit Manually";
-            }
+            //else if (PluginHelper.DataManager.GetAllEmulators().Any(e => e.Title == EmulatorName))
+            //{
+            //    errorText = $"A Launchbox Emulator of this name already exists: {EmulatorName}. Edit Manually";
+            //}
 
             if (errorText != string.Empty)
             {
                 UpdateMessage(MessageType.Error, errorText);
                 return;
             }
-
             try
             {
                 await _launchboxService.EnsurePlatform(PlatformName, Properties.Settings.Default.MoonlightPlatformDescription);
-                UpdateMessage(MessageType.Success, "Launchbox Moonlight Platform Updated");
+                UpdateMessage(MessageType.Success, "Launchbox Moonlight Platform Created");
             }
             catch (Exception e)
             {
