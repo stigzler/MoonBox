@@ -211,11 +211,11 @@ namespace MoonBox.WPF.ViewModels.Windows
                 return;
             }
 
-            IPlatform? platform = PluginHelper.DataManager.GetPlatformByName(platformName);
+            IPlatform? platform = PluginHelper.DataManager.GetPlatformByName(PlatformName);
 
             if (platform == null)
             {
-                UpdateMessage(MessageType.Error, $"Platform could not be found in Launchbox: {platformName}");
+                UpdateMessage(MessageType.Error, $"Platform could not be found in Launchbox: {PlatformName}");
                 return;                
             }
 

@@ -11,6 +11,18 @@
 	  <PackageReference Include="ScreenscraperWrapper" Version="1.6.5" />
 	</ItemGroup>
 
+	<!-- pull in dlls from the dev installation of launchbox -->
+	<ItemGroup>
+		<Reference Include="Unbroken.Launchbox.Plugins">
+			<HintPath>$(LaunchBoxCore)\Unbroken.LaunchBox.Plugins.dll</HintPath>
+			<Private>false</Private>
+		</Reference>
+		<Reference Include="System.Drawing.Common">
+			<HintPath>$(LaunchBoxCore)\System.Drawing.Common.dll</HintPath>
+			<Private>false</Private>
+		</Reference>
+	</ItemGroup>
+
 	<ItemGroup>
 		<Compile Update="Properties\Resources.Designer.cs">
 			<DesignTime>True</DesignTime>

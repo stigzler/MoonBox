@@ -8,6 +8,11 @@
 		<Version>1.2.0</Version>
 	</PropertyGroup>
 
+	<!-- Used in Dev to grab Launchbox Core dlls -->
+	<PropertyGroup>
+		<LaunchBoxCore Condition="'$(LaunchBoxCore)' == ''">C:\Users\stigz\LaunchboxDEV\LaunchBox\Core</LaunchBoxCore>
+	</PropertyGroup>
+
 	<!-- Build straight into bin\<Configuration> instead of bin\<Configuration>\<TargetFramework>. -->
 	<PropertyGroup>
 		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>

@@ -67,7 +67,7 @@ namespace MoonBox.Core.Services
         /// <returns></returns>
         public async Task UpdateScreenscraperCredentials(string username, string password)
         {
-            _screenscraperService.UpdateCredentials(username,password);
+            await _screenscraperService.UpdateCredentials(username,password);
         }
 
         /// <summary>
@@ -84,9 +84,14 @@ namespace MoonBox.Core.Services
         {
             IPlatform? platform = PluginHelper.DataManager.GetPlatformByName(platformName);
 
+            if (platform == null)
+            {
+                return $"Could not find Platform in Launchbox: {platformName}";
+            }
+
             string boxartPath = string.Empty;
 
-            if (downloadBoxart)
+            if (downloadBoxart && platform != null)
             {
                 IPlatformFolder? frontBoxartFolder = platform.GetAllPlatformFolders()
                     .FirstOrDefault(pf => pf.MediaType == ImageTypes.BoxFront);

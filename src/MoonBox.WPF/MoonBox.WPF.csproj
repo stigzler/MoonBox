@@ -1,71 +1,83 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <TargetFramework>net10.0-windows</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <UseWPF>true</UseWPF>
-    <BaseOutputPath>C:\Users\stigz\source\repos\0.MyCode\NET\MoonBox\build\builds</BaseOutputPath>
-  </PropertyGroup>
+	<PropertyGroup>
+		<TargetFramework>net10.0-windows</TargetFramework>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<UseWPF>true</UseWPF>
+		<BaseOutputPath>C:\Users\stigz\source\repos\0.MyCode\NET\MoonBox\build\builds</BaseOutputPath>
+	</PropertyGroup>
 
-  <ItemGroup>
-    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-    <!-- iNKORE pulls in Microsoft.Xaml.Behaviors, which collides with LaunchBox's Caliburn/System.Windows.Interactivity
+	<!-- pull in dlls from the dev installation of launchbox -->
+	<ItemGroup>
+		<Reference Include="Unbroken.Launchbox.Plugins">
+			<HintPath>$(LaunchBoxCore)\Unbroken.LaunchBox.Plugins.dll</HintPath>			
+			<Private>false</Private>
+		</Reference>
+		<Reference Include="System.Drawing.Common">
+			<HintPath>$(LaunchBoxCore)\System.Drawing.Common.dll</HintPath>
+			<Private>false</Private>
+		</Reference>
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+		<!-- iNKORE pulls in Microsoft.Xaml.Behaviors, which collides with LaunchBox's Caliburn/System.Windows.Interactivity
          XAML namespaces if it is loaded at startup. Compile-only + disguised file name + lazy resolve keeps it out of
          LaunchBox's plugin scan and only loads it when a MoonBox window is opened. -->
-    <PackageReference Include="iNKORE.UI.WPF" Version="1.2.8" ExcludeAssets="runtime" />
-    <PackageReference Include="iNKORE.UI.WPF.Modern" Version="0.10.2.1" ExcludeAssets="runtime" />
-    <PackageReference Include="PortableSettingsProvider" Version="0.2.5" />
-  </ItemGroup>
+		<PackageReference Include="iNKORE.UI.WPF" Version="1.2.8" ExcludeAssets="runtime" />
+		<PackageReference Include="iNKORE.UI.WPF.Modern" Version="0.10.2.1" ExcludeAssets="runtime" />
+		<PackageReference Include="PortableSettingsProvider" Version="0.2.5" />
+	</ItemGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\MoonBox.Core\MoonBox.Core.csproj" />
-  </ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\MoonBox.Core\MoonBox.Core.csproj" />
+	</ItemGroup>
 
-  <!-- Ships the iNKORE assemblies next to the plugin with an extension LaunchBox's loader ignores. -->
-  <Target Name="CopyAndDisguiseAssemblies" AfterTargets="CopyFilesToOutputDirectory">
-    <ItemGroup>
-      <TargetDlls Include="@(ReferencePath)" Condition="'%(FileName)' == 'iNKORE.UI.WPF' or '%(FileName)' == 'iNKORE.UI.WPF.Modern' or '%(FileName)' == 'iNKORE.UI.WPF.Modern.Controls'" />
-    </ItemGroup>
-    <Copy SourceFiles="@(TargetDlls)" DestinationFiles="@(TargetDlls->'$(TargetDir)%(FileName).dll.dep')" SkipUnchangedFiles="true" />
-  </Target>
+	<!-- Ships the iNKORE assemblies next to the plugin with an extension LaunchBox's loader ignores. -->
+	<Target Name="CopyAndDisguiseAssemblies" AfterTargets="CopyFilesToOutputDirectory">
+		<ItemGroup>
+			<TargetDlls Include="@(ReferencePath)" Condition="'%(FileName)' == 'iNKORE.UI.WPF' or '%(FileName)' == 'iNKORE.UI.WPF.Modern' or '%(FileName)' == 'iNKORE.UI.WPF.Modern.Controls'" />
+		</ItemGroup>
+		<Copy SourceFiles="@(TargetDlls)" DestinationFiles="@(TargetDlls->'$(TargetDir)%(FileName).dll.dep')" SkipUnchangedFiles="true" />
+	</Target>
 
-  <!-- Embedded as a raw file instead of a resx System.Drawing.Bitmap: a resx bitmap is written in a
+	<!-- Embedded as a raw file instead of a resx System.Drawing.Bitmap: a resx bitmap is written in a
        preserialized format that needs System.Resources.Extensions at runtime, and LaunchBox already
        loads its own copy of that assembly at a different version. -->
-  <ItemGroup>
-    <EmbeddedResource Include="Resources\icon-32px.png" LogicalName="MoonBox.WPF.Resources.icon-32px.png" />
-  </ItemGroup>
+	<ItemGroup>
+		<EmbeddedResource Include="Resources\icon-32px.png" LogicalName="MoonBox.WPF.Resources.icon-32px.png" />
+	</ItemGroup>
 
-  <ItemGroup>
-    <Compile Update="Properties\Resources.Designer.cs">
-      <DesignTime>True</DesignTime>
-      <AutoGen>True</AutoGen>
-      <DependentUpon>Resources.resx</DependentUpon>
-    </Compile>
-    <Compile Update="Properties\Settings.Designer.cs">
-      <DesignTimeSharedInput>True</DesignTimeSharedInput>
-      <AutoGen>True</AutoGen>
-      <DependentUpon>Settings.settings</DependentUpon>
-    </Compile>
-  </ItemGroup>
+	<ItemGroup>
+		<Compile Update="Properties\Resources.Designer.cs">
+			<DesignTime>True</DesignTime>
+			<AutoGen>True</AutoGen>
+			<DependentUpon>Resources.resx</DependentUpon>
+		</Compile>
+		<Compile Update="Properties\Settings.Designer.cs">
+			<DesignTimeSharedInput>True</DesignTimeSharedInput>
+			<AutoGen>True</AutoGen>
+			<DependentUpon>Settings.settings</DependentUpon>
+		</Compile>
+	</ItemGroup>
 
-  <ItemGroup>
-    <EmbeddedResource Update="Properties\Resources.resx">
-      <Generator>ResXFileCodeGenerator</Generator>
-      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
-    </EmbeddedResource>
-  </ItemGroup>
+	<ItemGroup>
+		<EmbeddedResource Update="Properties\Resources.resx">
+			<Generator>ResXFileCodeGenerator</Generator>
+			<LastGenOutput>Resources.Designer.cs</LastGenOutput>
+		</EmbeddedResource>
+	</ItemGroup>
 
-  <ItemGroup>
-    <None Update="Properties\Settings.settings">
-      <Generator>SettingsSingleFileGenerator</Generator>
-      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
-    </None>
-  </ItemGroup>
+	<ItemGroup>
+		<None Update="Properties\Settings.settings">
+			<Generator>SettingsSingleFileGenerator</Generator>
+			<LastGenOutput>Settings.Designer.cs</LastGenOutput>
+		</None>
+	</ItemGroup>
 
-  <Target Name="PostBuild" AfterTargets="PostBuildEvent">
-    <Exec Command="call &quot;$(SolutionDir)\build\scripts\moveDebugBuild.bat&quot; &quot;$(ConfigurationName)&quot; &quot;$(SolutionDir)&quot; &quot;C:\Users\stigz\LaunchboxDEV\LaunchBoxTest1\Plugins\MoonBox&quot; &quot;build\builds\debug&quot;" />
-  </Target>
+	<Target Name="PostBuild" AfterTargets="PostBuildEvent">
+		<Exec Command="call &quot;$(SolutionDir)\build\scripts\moveDebugBuild.bat&quot; &quot;$(ConfigurationName)&quot; &quot;$(SolutionDir)&quot; &quot;C:\Users\stigz\LaunchboxDEV\LaunchBox\Plugins\MoonBox&quot; &quot;build\builds\debug&quot;" />
+	</Target>
 
 </Project>
